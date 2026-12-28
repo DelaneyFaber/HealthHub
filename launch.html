@@ -4,433 +4,179 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f3f7f5">
-  <title>Sign in | HealthHub</title>
-
+  <meta name="theme-color" content="#f5f7f8">
+  <title>HealthHub · Secure sign in</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
-
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
-
     :root {
-      --ink: #203b43;
-      --muted: #74878b;
-      --teal: #347c78;
-      --teal-dark: #286663;
-      --teal-soft: #e8f2ef;
-      --canvas: #f3f7f5;
-      --white: #fff;
-      --line: #e3ece8;
-      --red: #a64b52;
-      --red-bg: #fbefef;
-      --shadow: 0 18px 48px rgba(35, 70, 70, .09);
+      font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+      color: #172b3a;
+      background: #f5f7f8;
     }
-
     * { box-sizing: border-box; }
-
     body {
-      min-height: 100vh;
       margin: 0;
-      padding: 28px 18px;
+      min-height: 100vh;
       display: grid;
       place-items: center;
-      color: var(--ink);
-      background:
-        radial-gradient(circle at 12% 10%, #e7f1ed 0, transparent 32%),
-        radial-gradient(circle at 90% 88%, #e9f0f4 0, transparent 30%),
-        var(--canvas);
-      font-family: "DM Sans", Inter, system-ui, sans-serif;
+      padding: 24px;
     }
-
-    .layout { width: 100%; max-width: 760px; }
-
+    .shell {
+      width: min(100%, 440px);
+      background: #fff;
+      border: 1px solid #e5ebee;
+      border-radius: 22px;
+      padding: 36px;
+      box-shadow: 0 18px 55px #1e34400d;
+    }
     .brand {
       display: flex;
       align-items: center;
-      justify-content: center;
       gap: 11px;
-      margin-bottom: 18px;
-      color: #24464a;
-      font-family: "Manrope", sans-serif;
+      font-size: 19px;
+      font-weight: 750;
+    }
+    .mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: #dff3ef;
+      color: #137d70;
+      display: grid;
+      place-items: center;
       font-size: 21px;
-      font-weight: 800;
-      letter-spacing: -.05em;
     }
-
-    .brand-mark {
-      width: 42px;
-      height: 42px;
-      display: grid;
-      place-items: center;
-      border-radius: 14px;
-      color: white;
-      background: linear-gradient(145deg, #65a99a, #347c78);
-      box-shadow: 0 6px 15px rgba(52, 124, 120, .2);
-      font-size: 27px;
-      font-weight: 400;
-    }
-
-    main {
-      overflow: hidden;
-      padding: 38px;
-      border: 1px solid var(--line);
-      border-radius: 24px;
-      background: rgba(255,255,255,.97);
-      box-shadow: var(--shadow);
-    }
-
-    .intro { text-align: center; }
-
-    .eyebrow {
-      margin: 0 0 8px;
-      color: var(--teal-dark);
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: .14em;
-      text-transform: uppercase;
-    }
-
     h1 {
-      margin: 0;
-      color: #24464a;
-      font-family: "Manrope", sans-serif;
-      font-size: clamp(27px, 5vw, 35px);
-      letter-spacing: -.055em;
-      line-height: 1.2;
+      font-size: 29px;
+      margin: 34px 0 9px;
     }
-
-    .lead {
-      max-width: 540px;
-      margin: 12px auto 0;
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.75;
-    }
-
-    .feature-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 13px;
-      margin: 28px 0 20px;
-    }
-
-    .feature {
-      display: flex;
-      gap: 12px;
-      padding: 16px;
-      border: 1px solid #e6eeea;
-      border-radius: 15px;
-      background: #fbfdfc;
-      text-align: left;
-    }
-
-    .feature-icon {
-      flex: 0 0 35px;
-      width: 35px;
-      height: 35px;
-      display: grid;
-      place-items: center;
-      border-radius: 11px;
-      color: var(--teal-dark);
-      background: var(--teal-soft);
-      font-size: 17px;
-    }
-
-    .feature strong {
-      display: block;
-      margin: 1px 0 4px;
-      color: #34565a;
-      font-size: 12px;
-    }
-
-    .feature span:last-child {
-      display: block;
-      color: var(--muted);
-      font-size: 11px;
-      line-height: 1.5;
-    }
-
-    .access-panel {
-      padding: 18px 19px;
-      border: 1px solid #dceae4;
-      border-radius: 15px;
-      background: linear-gradient(115deg, #edf5f1, #f7faf8);
-      text-align: left;
-    }
-
-    .access-panel h2 {
-      margin: 0 0 9px;
-      color: #315c5c;
-      font-family: "Manrope", sans-serif;
-      font-size: 13px;
-    }
-
-    .access-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .access-list li {
-      padding: 6px 10px;
-      border: 1px solid #dce9e3;
-      border-radius: 999px;
-      color: #54716f;
-      background: rgba(255,255,255,.8);
-      font-size: 10px;
-      font-weight: 700;
-    }
-
-    .access-note {
-      margin: 10px 0 0;
-      color: #708582;
-      font-size: 10px;
+    .muted {
+      color: #647582;
       line-height: 1.6;
+      font-size: 14px;
     }
-
-    .status-wrap {
-      min-height: 75px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      gap: 8px;
-      margin-top: 18px;
-      text-align: center;
+    .details {
+      margin: 25px 0;
+      padding: 17px;
+      background: #f7faf9;
+      border: 1px solid #e8efed;
+      border-radius: 14px;
+      font-size: 13px;
+      line-height: 1.8;
+      color: #536773;
     }
-
-    #status {
-      margin: 0;
-      color: var(--teal-dark);
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .spinner {
-      width: 23px;
-      height: 23px;
-      border: 3px solid #deebe6;
-      border-top-color: #438b80;
-      border-radius: 50%;
-      animation: spin .8s linear infinite;
-    }
-
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    #error {
-      margin: 0;
-      color: var(--red);
-      font-size: 12px;
-      line-height: 1.6;
-      overflow-wrap: anywhere;
-    }
-
-    .retry {
-      display: none;
-      margin-top: 5px;
-      padding: 11px 20px;
+    button {
+      width: 100%;
       border: 0;
-      border-radius: 999px;
-      color: white;
-      background: linear-gradient(135deg, #55988d, #327681);
-      font-size: 12px;
-      font-weight: 800;
+      border-radius: 12px;
+      background: #167d70;
+      color: #fff;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 15px;
       cursor: pointer;
+      margin-top: 8px;
     }
-
-    .retry:hover { filter: brightness(.96); }
-
-    .return-link {
-      display: inline-block;
-      margin-top: 20px;
-      color: var(--teal-dark);
-      font-size: 12px;
-      font-weight: 700;
-      text-decoration-thickness: 1px;
-      text-underline-offset: 3px;
+    button:hover { background: #106b60; }
+    button:disabled { opacity: .6; cursor: wait; }
+    #message {
+      min-height: 22px;
+      margin-top: 14px;
+      color: #a33d36;
+      font-size: 13px;
     }
-
-    .footnote {
-      margin: 20px 0 0;
-      color: #8a9a9d;
-      font-size: 10px;
-      line-height: 1.65;
+    .foot {
+      margin-top: 24px;
       text-align: center;
-    }
-
-    @media (max-width: 600px) {
-      main { padding: 29px 20px; border-radius: 20px; }
-      .feature-grid { grid-template-columns: 1fr; margin-top: 22px; }
-      .brand { margin-bottom: 14px; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: .01ms !important;
-        transition-duration: .01ms !important;
-      }
+      font-size: 11px;
+      color: #84929a;
     }
   </style>
 </head>
 <body>
-  <div class="layout">
+  <main class="shell">
     <div class="brand">
-      <span class="brand-mark" aria-hidden="true">+</span>
-      <span>HealthHub</span>
+      <span class="mark">＋</span>
+      HealthHub
     </div>
 
-    <main>
-      <section class="intro">
-        <p class="eyebrow">Your health information, connected</p>
-        <h1>Connect your patient record</h1>
-        <p class="lead">
-          HealthHub brings key information from your authorized test patient
-          record into one easy-to-read dashboard. Sign in through the SMART
-          Health IT R4 sandbox to view the information available for this demo.
-        </p>
-      </section>
-
-      <section class="feature-grid" aria-label="HealthHub features">
-        <article class="feature">
-          <span class="feature-icon" aria-hidden="true">♙</span>
-          <div>
-            <strong>Patient overview</strong>
-            <span>Review your name, date of birth, age, gender, and patient identifier.</span>
-          </div>
-        </article>
-
-        <article class="feature">
-          <span class="feature-icon" aria-hidden="true">＋</span>
-          <div>
-            <strong>Medical history</strong>
-            <span>See Condition records returned by the connected FHIR server.</span>
-          </div>
-        </article>
-
-        <article class="feature">
-          <span class="feature-icon" aria-hidden="true">▤</span>
-          <div>
-            <strong>Organized information</strong>
-            <span>View available details and recorded dates in a consistent layout.</span>
-          </div>
-        </article>
-
-        <article class="feature">
-          <span class="feature-icon" aria-hidden="true">⌁</span>
-          <div>
-            <strong>FHIR-connected access</strong>
-            <span>Authorize access using the SMART on FHIR launch workflow.</span>
-          </div>
-        </article>
-      </section>
-
-      <section class="access-panel" aria-labelledby="access-heading">
-        <h2 id="access-heading">Information this demo requests</h2>
-        <ul class="access-list">
-          <li>Patient context</li>
-          <li>Patient demographics</li>
-          <li>Documented conditions</li>
-        </ul>
-        <p class="access-note">
-          HealthHub requests read access to Patient and Condition resources only.
-          It does not create or modify clinical records. The sandbox uses sample
-          data for demonstration purposes.
-        </p>
-      </section>
-
-      <div class="status-wrap" aria-live="polite">
-        <div class="spinner" id="spinner" aria-hidden="true"></div>
-        <p id="status">Preparing your secure connection to the SMART sandbox…</p>
-        <p id="error" role="alert"></p>
-        <button class="retry" id="retry" type="button">Try sign-in again</button>
-      </div>
-
-      <div style="text-align:center">
-        <a class="return-link" href="./index.html">Return to HealthHub</a>
-      </div>
-    </main>
-
-    <p class="footnote">
-      HealthHub · SMART on FHIR R4 educational demonstration<br>
-      This application is not a substitute for professional medical advice.
+    <h1>Your health history, in one place.</h1>
+    <p class="muted">
+      Securely connect to your healthcare record to review
+      previous visits, encounter details, and documented diagnoses.
     </p>
-  </div>
+
+    <div class="details">
+      <strong>What HealthHub can access</strong><br>
+      Patient profile · Healthcare encounters · Documented conditions<br>
+      <span>Read-only access. HealthHub does not change your medical record.</span>
+    </div>
+
+    <button id="connect" type="button">
+      Connect to health record
+    </button>
+
+    <p id="message" role="alert" aria-live="polite"></p>
+
+    <div class="foot">
+      SMART on FHIR · R4 · Demonstration application
+    </div>
+  </main>
 
   <script>
-    (function () {
-      var status = document.getElementById("status");
-      var errorBox = document.getElementById("error");
-      var spinner = document.getElementById("spinner");
-      var retryButton = document.getElementById("retry");
+    const button = document.getElementById("connect");
+    const message = document.getElementById("message");
 
-      // Keep the SMART sandbox launch settings consistent with the
-      // HealthHub dashboard callback in index.html.
-      var launchOptions = [
-        3, "", "", "AUTO",
-        0, 0, 0,
-        "", "", "", "", "", "", "",
-        0, 1, ""
-      ];
+    function base64url(value) {
+      return btoa(value)
+        .replace(/\+/g, "-")
+        .replace(/\//g, "_")
+        .replace(/=+$/g, "");
+    }
 
-      function showLaunchError(error) {
-        spinner.style.display = "none";
-        status.textContent = "Sign-in could not be started.";
-        errorBox.textContent =
-          (error && error.message) || String(error) ||
-          "Please try again.";
-        retryButton.style.display = "inline-block";
-      }
+    button.addEventListener("click", async () => {
+      message.textContent = "";
+      button.disabled = true;
+      button.textContent = "Connecting…";
 
-      function startAuthorization() {
-        errorBox.textContent = "";
-        retryButton.style.display = "none";
-        spinner.style.display = "block";
-        status.textContent = "Redirecting to the SMART patient sign-in…";
-
-        if (!window.FHIR || !FHIR.oauth2 ||
-            typeof FHIR.oauth2.authorize !== "function") {
-          showLaunchError(new Error(
-            "The SMART on FHIR client library did not load. Check your internet connection and refresh this page."
-          ));
-          return;
+      try {
+        if (!window.FHIR || !FHIR.oauth2) {
+          throw new Error("The SMART on FHIR library did not load.");
         }
 
-        // Encode the SMART Health IT R4 simulator configuration as base64url.
-        var encodedOptions = btoa(JSON.stringify(launchOptions))
-          .replace(/=+$/g, "")
-          .replace(/\+/g, "-")
-          .replace(/\//g, "_");
+        const launchOptions = [
+          3, "", "", "AUTO", 0, 0, 0, "",
+          "", "", "", "", "", "", 0, 1, ""
+        ];
 
-        var iss =
+        const iss =
           "https://launch.smarthealthit.org/v/r4/sim/" +
-          encodedOptions + "/fhir";
+          base64url(JSON.stringify(launchOptions)) +
+          "/fhir";
 
-        // The callback page must be the dashboard's actual hosted URL.
-        // It must also match the redirect URI accepted by the SMART sandbox.
-        var redirectUri = new URL("./index.html", window.location.href).href;
+        const redirectUri =
+          new URL("./index.html", window.location.href).href;
 
-        FHIR.oauth2.authorize({
+        await FHIR.oauth2.authorize({
           clientId: "my_web_app",
-          scope: [
-            "launch/patient",
-            "openid",
-            "fhirUser",
-            "patient/Patient.read",
-            "patient/Condition.read"
-          ].join(" "),
-          redirectUri: redirectUri,
-          iss: iss
-        }).catch(showLaunchError);
+          scope:
+            "launch/patient openid fhirUser " +
+            "patient/Patient.read " +
+            "patient/Encounter.read " +
+            "patient/Condition.read",
+          redirectUri,
+          iss
+        });
+
+      } catch (error) {
+        message.textContent =
+          error.message || "Unable to start the secure connection.";
+
+        button.disabled = false;
+        button.textContent = "Try again";
       }
-
-      retryButton.addEventListener("click", startAuthorization);
-
-      // Start the authorization flow when the launch page is opened.
-      startAuthorization();
-    })();
+    });
   </script>
 </body>
 </html>
