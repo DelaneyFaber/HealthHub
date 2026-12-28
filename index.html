@@ -6,11 +6,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f7f8">
   <title>HealthHub · Appointments & Visits</title>
+
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
 
   <style>
     :root {
-      font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
       color: #1b303c;
       background: #f5f7f8;
       --green: #167d70;
@@ -52,7 +53,7 @@
 
     .top small { color: var(--muted); }
 
-    .top button {
+    .top button, .secondary {
       border: 1px solid var(--line);
       background: #fff;
       color: #40545f;
@@ -79,6 +80,7 @@
 
     h1 {
       font-size: 32px;
+      letter-spacing: -1.1px;
       margin: 8px 0;
     }
 
@@ -133,6 +135,40 @@
       color: var(--muted);
       margin: 0 0 18px;
     }
+
+    /* Timeline and calendar navigation */
+
+    .view-tabs {
+      display: flex;
+      gap: 5px;
+      padding: 4px;
+      background: #f2f6f5;
+      border-radius: 10px;
+      width: fit-content;
+      margin-bottom: 22px;
+    }
+
+    .view-tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 17px;
+      border-radius: 7px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .view-tab[aria-pressed="true"] {
+      background: #fff;
+      color: var(--green);
+      box-shadow: 0 1px 4px #1b303c12;
+    }
+
+    .view-tab:hover { color: var(--green); }
+
+    /* Timeline */
 
     .toolbar {
       display: flex;
@@ -247,6 +283,125 @@
       color: #667780;
     }
 
+    /* Calendar */
+
+    .calendar-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .calendar-head strong {
+      font-size: 16px;
+    }
+
+    .month-actions {
+      display: flex;
+      gap: 7px;
+    }
+
+    .month-actions button {
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 8px;
+      font-size: 20px;
+      color: #40545f;
+      cursor: pointer;
+    }
+
+    .month-actions button:hover {
+      background: #edf5f3;
+      color: var(--green);
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .weekday {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #819098;
+      padding: 8px 2px;
+    }
+
+    .calendar-day {
+      min-width: 0;
+      min-height: 85px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fff;
+      padding: 7px 5px;
+      text-align: left;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .calendar-day:hover {
+      border-color: #8bbdb4;
+      background: #fbfefd;
+    }
+
+    .calendar-day.outside {
+      background: #f8fafb;
+      color: #b3bdc2;
+    }
+
+    .calendar-day.today {
+      border-color: #80b5aa;
+    }
+
+    .calendar-day.selected {
+      background: #edf7f4;
+      border-color: var(--green);
+    }
+
+    .day-number {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .calendar-day.today .day-number {
+      color: var(--green);
+    }
+
+    .day-event {
+      display: block;
+      background: #e5f3ef;
+      color: #287365;
+      border-radius: 4px;
+      padding: 3px 4px;
+      margin-top: 3px;
+      font-size: 9px;
+      line-height: 1.3;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .more-events {
+      display: block;
+      font-size: 9px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .calendar-help {
+      font-size: 11px;
+      color: var(--muted);
+      margin: 15px 0 0;
+    }
+
+    /* Visit details and notes */
+
     .empty, .state {
       padding: 28px 12px;
       text-align: center;
@@ -332,6 +487,8 @@
       margin-top: 9px;
     }
 
+    .save:hover { background: #106b60; }
+
     .foot {
       font-size: 11px;
       color: #829098;
@@ -360,6 +517,13 @@
         flex-direction: column;
         gap: 4px;
       }
+      .calendar-day {
+        min-height: 58px;
+        padding: 5px 3px;
+      }
+      .day-event { font-size: 8px; padding: 2px; }
+      .weekday { font-size: 9px; }
+      .calendar-grid { gap: 3px; }
     }
   </style>
 </head>
@@ -372,7 +536,7 @@
     </div>
     <div>
       <small>Appointments & Visits</small>
-      <button id="signout" type="button">Return to launch</button>
+      <button id="signout" type="button">Sign out</button>
     </div>
   </header>
 
@@ -407,33 +571,71 @@
 
       <div class="layout">
         <section class="panel">
-          <h2>Visit timeline</h2>
-          <p class="sub">Select a visit to review its available details.</p>
 
-          <div class="toolbar">
-            <input
-              id="search"
-              type="search"
-              placeholder="Search visits or providers…"
-              aria-label="Search visits"
-            >
-            <select id="statusFilter" aria-label="Filter by status">
-              <option value="all">All statuses</option>
-              <option value="finished">Finished</option>
-              <option value="in-progress">In progress</option>
-              <option value="planned">Planned</option>
-              <option value="cancelled">Cancelled</option>
-            </select>
+          <div class="view-tabs" role="group" aria-label="Choose visit view">
+            <button class="view-tab" id="timelineTab"
+              type="button" aria-pressed="true">
+              Timeline
+            </button>
+            <button class="view-tab" id="calendarTab"
+              type="button" aria-pressed="false">
+              Calendar
+            </button>
           </div>
 
-          <div id="timeline" class="timeline">
-            <div class="empty">No visits to display.</div>
+          <!-- Timeline view -->
+          <div id="timelineView">
+            <h2>Visit timeline</h2>
+            <p class="sub">
+              Select a visit to review its available details.
+            </p>
+
+            <div class="toolbar">
+              <input id="search" type="search"
+                placeholder="Search visits or providers…"
+                aria-label="Search visits">
+
+              <select id="statusFilter" aria-label="Filter by status">
+                <option value="all">All statuses</option>
+                <option value="finished">Finished</option>
+                <option value="in-progress">In progress</option>
+                <option value="planned">Planned</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+            </div>
+
+            <div id="timeline" class="timeline">
+              <div class="empty">No visits to display.</div>
+            </div>
+          </div>
+
+          <!-- Calendar view -->
+          <div id="calendarView" class="hidden">
+            <div class="calendar-head">
+              <strong id="calendarMonth">Visit calendar</strong>
+
+              <div class="month-actions">
+                <button id="prevMonth" type="button"
+                  aria-label="Previous month">‹</button>
+                <button id="nextMonth" type="button"
+                  aria-label="Next month">›</button>
+              </div>
+            </div>
+
+            <div id="calendarGrid" class="calendar-grid"
+              aria-label="Healthcare visit calendar"></div>
+
+            <p class="calendar-help">
+              Select a date or visit to review encounter details.
+            </p>
           </div>
         </section>
 
+        <!-- Selected visit details -->
         <aside class="panel" aria-live="polite">
           <div id="detailEmpty" class="empty">
-            Choose a visit from the timeline to see more information.
+            Choose a visit from the timeline or calendar
+            to see more information.
           </div>
 
           <div id="detail" class="hidden">
@@ -449,19 +651,18 @@
 
             <div class="notes">
               <h3>My notes</h3>
-              <textarea
-                id="personalNotes"
-                placeholder="Add personal notes or questions for your own reference…"
-              ></textarea>
+
+              <textarea id="personalNotes"
+                placeholder="Add personal notes or questions for your own reference…"></textarea>
 
               <button class="save" id="saveNotes" type="button">
                 Save notes
               </button>
 
               <p class="note-hint">
-                Personal notes are saved in this browser only. They are not
-                added to your official medical record. Avoid entering highly
-                sensitive information on a shared device.
+                Personal notes are saved in this browser only.
+                They are not added to your official medical record.
+                Avoid entering highly sensitive information on a shared device.
               </p>
             </div>
           </div>
@@ -471,8 +672,8 @@
       <p class="foot">
         HealthHub displays information returned by your connected EHR.
         Missing information does not mean that a service, diagnosis, or
-        condition is absent. This demonstration is read-only and does not
-        provide medical advice.
+        condition is absent. This demonstration is read-only and does
+        not provide medical advice.
       </p>
     </section>
   </main>
@@ -484,6 +685,9 @@
     let conditionsById = new Map();
     let selectedId = null;
     let patientId = null;
+    let calendarCursor = new Date();
+    let selectedCalendarDay = "";
+    let activeView = "timeline";
 
     function show(id) {
       ["loading", "error", "app"].forEach(name => {
@@ -522,7 +726,8 @@
         item => item.individual?.display
       );
 
-      return participant?.individual?.display || "Provider not listed";
+      return participant?.individual?.display ||
+        "Provider not listed";
     }
 
     function statusLabel(status) {
@@ -567,6 +772,7 @@
       container.append(wrap);
     }
 
+    // Render chronological visit timeline
     function renderTimeline() {
       const query = $("search").value.trim().toLowerCase();
       const status = $("statusFilter").value;
@@ -575,7 +781,9 @@
         const haystack = [
           encounterLabel(item),
           providerLabel(item),
-          item.location?.map(x => x.location?.display).join(" ")
+          item.location?.map(x =>
+            x.location?.display
+          ).join(" ")
         ].join(" ").toLowerCase();
 
         return (!query || haystack.includes(query)) &&
@@ -636,23 +844,170 @@
         pill.textContent = statusLabel(item.status);
 
         button.append(head, meta, pill);
-        button.addEventListener("click", () => selectEncounter(item.id));
+
+        button.addEventListener("click", () => {
+          selectEncounter(item.id);
+        });
 
         article.append(button);
         list.append(article);
       });
     }
 
+    // Calendar date helpers
+    function encounterDate(item) {
+      const value = item.period?.start || item.period?.end;
+
+      if (!value) return null;
+
+      const date = new Date(value);
+
+      return Number.isNaN(date.getTime()) ? null : date;
+    }
+
+    function dateKey(date) {
+      return [
+        date.getFullYear(),
+        String(date.getMonth() + 1).padStart(2, "0"),
+        String(date.getDate()).padStart(2, "0")
+      ].join("-");
+    }
+
+    // Render monthly calendar
+    function renderCalendar() {
+      const year = calendarCursor.getFullYear();
+      const month = calendarCursor.getMonth();
+
+      const first = new Date(year, month, 1);
+      const start = new Date(
+        year, month, 1 - first.getDay()
+      );
+
+      $("calendarMonth").textContent =
+        new Intl.DateTimeFormat(undefined, {
+          month: "long",
+          year: "numeric"
+        }).format(first);
+
+      const grid = $("calendarGrid");
+      grid.replaceChildren();
+
+      ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+        .forEach(day => {
+          const heading = document.createElement("div");
+          heading.className = "weekday";
+          heading.textContent = day;
+          grid.append(heading);
+        });
+
+      const byDay = new Map();
+
+      encounters.forEach(item => {
+        const date = encounterDate(item);
+        if (!date) return;
+
+        const key = dateKey(date);
+
+        if (!byDay.has(key)) byDay.set(key, []);
+        byDay.get(key).push(item);
+      });
+
+      const today = dateKey(new Date());
+
+      for (let i = 0; i < 42; i++) {
+        const date = new Date(
+          start.getFullYear(),
+          start.getMonth(),
+          start.getDate() + i
+        );
+
+        const key = dateKey(date);
+        const events = byDay.get(key) || [];
+
+        const cell = document.createElement("button");
+        cell.type = "button";
+
+        cell.className = "calendar-day" +
+          (date.getMonth() !== month ? " outside" : "") +
+          (key === today ? " today" : "") +
+          (key === selectedCalendarDay ? " selected" : "");
+
+        cell.setAttribute(
+          "aria-label",
+          `${date.toDateString()}, ${events.length} visits`
+        );
+
+        const number = document.createElement("span");
+        number.className = "day-number";
+        number.textContent = date.getDate();
+
+        cell.append(number);
+
+        events.slice(0, 2).forEach(item => {
+          const event = document.createElement("span");
+          event.className = "day-event";
+          event.textContent = encounterLabel(item);
+          cell.append(event);
+        });
+
+        if (events.length > 2) {
+          const more = document.createElement("span");
+          more.className = "more-events";
+          more.textContent = `+${events.length - 2} more`;
+          cell.append(more);
+        }
+
+        cell.addEventListener("click", () => {
+          selectedCalendarDay = key;
+          renderCalendar();
+
+          if (events.length) {
+            selectEncounter(events[0].id);
+          }
+        });
+
+        grid.append(cell);
+      }
+    }
+
+    // Switch between timeline and calendar
+    function setView(view) {
+      activeView = view;
+
+      const calendar = view === "calendar";
+
+      $("timelineView").classList.toggle("hidden", calendar);
+      $("calendarView").classList.toggle("hidden", !calendar);
+
+      $("timelineTab").setAttribute(
+        "aria-pressed", String(!calendar)
+      );
+
+      $("calendarTab").setAttribute(
+        "aria-pressed", String(calendar)
+      );
+
+      if (calendar) renderCalendar();
+    }
+
+    // Display selected encounter details
     function selectEncounter(id) {
       selectedId = id;
 
       const item = encounters.find(x => x.id === id);
       if (!item) return;
 
+      const visitDate = encounterDate(item);
+
+      if (visitDate) {
+        selectedCalendarDay = dateKey(visitDate);
+      }
+
       $("detailEmpty").classList.add("hidden");
       $("detail").classList.remove("hidden");
 
       $("detailTitle").textContent = encounterLabel(item);
+
       $("detailDate").textContent = displayDate(
         item.period?.start || item.period?.end
       );
@@ -673,8 +1028,9 @@
       addField(
         fields,
         "Location",
-        item.location?.map(x => x.location?.display)
-          .filter(Boolean).join(", ")
+        item.location?.map(x =>
+          x.location?.display
+        ).filter(Boolean).join(", ")
       );
 
       addField(
@@ -696,7 +1052,7 @@
         "Start",
         item.period?.start
           ? new Date(item.period.start).toLocaleString()
-          : "Not available in record"
+          : null
       );
 
       addField(
@@ -704,19 +1060,25 @@
         "End",
         item.period?.end
           ? new Date(item.period.end).toLocaleString()
-          : "Not available in record"
+          : null
       );
 
       $("personalNotes").value =
         localStorage.getItem(noteKey(id)) || "";
 
       renderTimeline();
+
+      if (activeView === "calendar") {
+        renderCalendar();
+      }
     }
 
+    // Store notes separately from the EHR
     function noteKey(id) {
       return "healthhub-notes:" + patientId + ":" + id;
     }
 
+    // Retrieve FHIR information
     async function loadHealthRecord() {
       const client = await FHIR.oauth2.ready();
 
@@ -746,7 +1108,9 @@
         ]);
 
       if (patient?.resourceType !== "Patient") {
-        throw new Error("The patient record could not be read.");
+        throw new Error(
+          "The patient record could not be read."
+        );
       }
 
       if (encounterBundle?.resourceType !== "Bundle") {
@@ -757,7 +1121,9 @@
 
       encounters = (encounterBundle.entry || [])
         .map(entry => entry.resource)
-        .filter(resource => resource?.resourceType === "Encounter");
+        .filter(resource =>
+          resource?.resourceType === "Encounter"
+        );
 
       encounters.sort((a, b) =>
         new Date(b.period?.start || b.period?.end || 0) -
@@ -793,15 +1159,61 @@
       renderTimeline();
 
       if (encounters.length) {
+        const latestDate = encounterDate(encounters[0]);
+
+        if (latestDate) {
+          calendarCursor = new Date(
+            latestDate.getFullYear(),
+            latestDate.getMonth(),
+            1
+          );
+        }
+
         selectEncounter(encounters[0].id);
       }
 
+      renderCalendar();
       show("app");
     }
 
+    // Search and filters
     $("search").addEventListener("input", renderTimeline);
-    $("statusFilter").addEventListener("change", renderTimeline);
 
+    $("statusFilter").addEventListener(
+      "change", renderTimeline
+    );
+
+    // View navigation
+    $("timelineTab").addEventListener("click", () => {
+      setView("timeline");
+    });
+
+    $("calendarTab").addEventListener("click", () => {
+      setView("calendar");
+    });
+
+    // Calendar month navigation
+    $("prevMonth").addEventListener("click", () => {
+      calendarCursor = new Date(
+        calendarCursor.getFullYear(),
+        calendarCursor.getMonth() - 1,
+        1
+      );
+
+      renderCalendar();
+    });
+
+    $("nextMonth").addEventListener("click", () => {
+      calendarCursor = new Date(
+        calendarCursor.getFullYear(),
+        calendarCursor.getMonth() + 1,
+        1
+      );
+
+      renderCalendar();
+    });
+
+    // Save personal notes
     $("saveNotes").addEventListener("click", () => {
       if (!selectedId) return;
 
@@ -817,10 +1229,12 @@
       }, 1400);
     });
 
+    // Return to launch page
     $("signout").addEventListener("click", () => {
       window.location.href = "./launch.html";
     });
 
+    // Start application
     (async () => {
       try {
         if (!window.FHIR?.oauth2?.ready) {
@@ -833,7 +1247,8 @@
 
       } catch (error) {
         $("error").textContent =
-          (error.message || "HealthHub could not load your record.") +
+          (error.message ||
+            "HealthHub could not load your record.") +
           " Return to the launch page and try again.";
 
         show("error");
