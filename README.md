@@ -394,25 +394,6 @@ The application does not provide medical advice, diagnose conditions, recommend 
 
 Users should refer to their healthcare provider or official medical record for clinical questions and decisions.
 
----
-
-# Requirement 6: Kill the Clipboard
-
-**Not Applicable**
-
-HealthHub does not currently implement the capabilities associated with the Kill the Clipboard requirement.
-
-The application does not use:
-
-- International Patient Summary (IPS) document generation.
-- SMART Health Links.
-- QR-code-based health information sharing.
-- External patient record sharing.
-
-HealthHub focuses on retrieving and organizing patient encounter information through a SMART on FHIR connection.
-
----
-
 # Technologies Used
 
 | Technology | Purpose |
